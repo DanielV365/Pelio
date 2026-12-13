@@ -10,8 +10,10 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 
 public class MainActivity extends Activity {
@@ -46,6 +48,18 @@ public class MainActivity extends Activity {
                 path = path.substring(1);
                 try {
                     InputStream in = getAssets().open(path);
+                    if (path.equals("index.html")) {
+                        // Injecte le stockage local (remplace le service "actions" de Meta AI)
+                        String html = new String(readAll(in), StandardCharsets.UTF_8);
+                        int i = html.indexOf("<head>");
+                        if (i >= 0) {
+                            html = html.substring(0, i + 6)
+                                    + "<script src=\"/records-shim.js\"></script>"
+                                    + html.substring(i + 6);
+                        }
+                        return new WebResourceResponse("text/html", "utf-8",
+                                new ByteArrayInputStream(html.getBytes(StandardCharsets.UTF_8)));
+                    }
                     return new WebResourceResponse(mimeOf(path), "utf-8", in);
                 } catch (IOException e) {
                     return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found",
@@ -59,6 +73,17 @@ public class MainActivity extends Activity {
         } else {
             webView.restoreState(savedInstanceState);
         }
+    }
+
+    private static byte[] readAll(InputStream in) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) != -1) {
+            out.write(buf, 0, n);
+        }
+        in.close();
+        return out.toByteArray();
     }
 
     private static String mimeOf(String path) {

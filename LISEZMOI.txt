@@ -1,0 +1,23 @@
+APK DEPUIS UN HTML — mode d'emploi
+
+Ton HTML est dans : app/src/main/assets/index.html
+(remplace-le par une autre version quand tu veux, puis recompile)
+
+OPTION 1 — Android Studio
+  1. Ouvrir le dossier HtmlApp dans Android Studio (laisser la synchro Gradle se faire)
+  2. Menu Build > Build App Bundle(s) / APK(s) > Build APK(s)
+  3. L'APK est dans app/build/outputs/apk/debug/app-debug.apk
+
+OPTION 2 — GitHub Actions (rien à installer)
+  1. Créer un dépôt GitHub et y pousser tout ce dossier
+  2. Onglet Actions > "Build APK" > attendre la fin
+  3. Télécharger l'artefact "app-debug-apk"
+
+Personnaliser :
+  - Nom de l'appli : app/src/main/res/values/strings.xml
+  - Identifiant : applicationId dans app/build.gradle
+  - Icône : app/src/main/res/drawable/ic_launcher.xml
+
+L'APK produit est en mode debug (signé avec la clé de debug) : il s'installe
+directement sur un téléphone (autoriser les sources inconnues). Pour le Play Store,
+il faudra un build release signé avec ta propre clé.
